@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: kachin_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kachin
+      POSTGRES_PASSWORD: kachin_dev
+      POSTGRES_DB: kachin
+    ports:
+      # Host 5433 -> container 5432 to avoid clashing with a local PostgreSQL on 5432
+      - "5433:5432"
+    volumes:
+      # postgres:18+ expects the mount at /var/lib/postgresql (data lives in a subdir)
+      - kachin_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kachin -d kachin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kachin_pgdata:

@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cream: #fbf7f0;
+  --ink: #1a1416;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--cream);
+    color: var(--ink);
+    font-feature-settings: "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Selection + focus reflect the brand */
+  ::selection {
+    background: rgba(164, 22, 26, 0.18);
+    color: #3f0b10;
+  }
+  :focus-visible {
+    outline: 2px solid #a4161a;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-cormorant), Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+  /* Thin, elegant scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #d8cdb8; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #c2b596; }
+}
+
+@layer components {
+  .container-luxe {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-luxe text-crimson-600;
+  }
+  /* Primary CTA — crimson with gold sheen on hover */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full
+      bg-crimson-600 px-7 py-3 text-sm font-medium uppercase tracking-wider text-cream
+      transition-colors duration-300 ease-silk hover:bg-crimson-700
+      focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/[0.15]
+      bg-transparent px-7 py-3 text-sm font-medium uppercase tracking-wider text-ink
+      transition-colors duration-300 ease-silk hover:border-crimson-600 hover:text-crimson-700;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-400 px-7 py-3
+      text-sm font-medium uppercase tracking-wider text-obsidian-900 transition-colors
+      duration-300 ease-silk hover:bg-gold-300;
+  }
+  .card-luxe {
+    @apply rounded-2xl border border-ink/[0.08] bg-white/70 shadow-soft backdrop-blur-sm;
+  }
+  .input-luxe {
+    @apply w-full rounded-xl border border-ink/[0.15] bg-white/80 px-4 py-3 text-base text-ink
+      placeholder:text-ink/40 transition-colors duration-200 focus:border-crimson-500
+      focus:outline-none focus:ring-2 focus:ring-crimson-500/20;
+  }
+  .label-luxe {
+    @apply mb-1.5 block text-sm font-medium text-ink/80;
+  }
+  /* Gold hairline divider */
+  .rule-gold {
+    @apply h-px w-full bg-gold-line;
+  }
+  /* Shimmering skeleton */
+  .skeleton {
+    @apply relative overflow-hidden bg-ink/5;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  }
+}
+
+/* Honour user motion preferences globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

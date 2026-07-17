@@ -1,0 +1,34 @@
+# LuSnazzy Fashion House — reverse proxy with automatic Let's Encrypt TLS.
+# {$DOMAIN} is injected from the .env file via docker-compose.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Customer receipts and product images live on a Docker volume and are
+	# served directly by Caddy — never through the Node process.
+	handle_path /uploads/* {
+		root * /srv/uploads
+		file_server
+		header Cache-Control "public, max-age=2592000"
+	}
+
+	handle {
+		reverse_proxy app:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 10MB
+			roll_keep 5
+		}
+	}
+}
