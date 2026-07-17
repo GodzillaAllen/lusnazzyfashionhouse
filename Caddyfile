@@ -1,7 +1,8 @@
 # LuSnazzy Fashion House — reverse proxy with automatic Let's Encrypt TLS.
 # {$DOMAIN} is injected from the .env file via docker-compose.
 
-{$DOMAIN} {
+# Shared site definition, used by both the domain and the bare-IP fallback.
+(shop) {
 	encode zstd gzip
 
 	# Customer receipts and product images live on a Docker volume and are
@@ -17,13 +18,26 @@
 	}
 
 	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
+}
+
+# Plain-HTTP fallback so the shop is reachable on the droplet's bare IP before
+# DNS points here. Let's Encrypt cannot issue certificates for IP addresses, so
+# this listener has no TLS — do not use the admin console over it.
+:80 {
+	import shop
+}
+
+# Canonical site: automatic HTTPS once DNS resolves to this droplet.
+{$DOMAIN} {
+	import shop
+
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 	log {
 		output file /data/access.log {
