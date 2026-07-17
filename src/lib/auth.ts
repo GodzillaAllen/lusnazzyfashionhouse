@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -40,6 +40,20 @@ export async function verifyPassword(plain: string, hash: string) {
   return bcrypt.compare(plain, hash);
 }
 
+/**
+ * Whether the browser reached us over HTTPS.
+ *
+ * This must reflect the *connection*, not NODE_ENV: a `Secure` cookie set over
+ * plain HTTP is silently discarded by the browser, which logs the admin straight
+ * back out. Caddy sets X-Forwarded-Proto on every proxied request.
+ */
+async function isSecureRequest() {
+  const h = await headers();
+  const proto = h.get("x-forwarded-proto");
+  if (!proto) return false;
+  return proto.split(",")[0].trim().toLowerCase() === "https";
+}
+
 export async function createSession(payload: SessionPayload) {
   const token = await new SignJWT({ ...payload })
     .setProtectedHeader({ alg: ALG })
@@ -50,7 +64,7 @@ export async function createSession(payload: SessionPayload) {
   const store = await cookies();
   store.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: await isSecureRequest(),
     sameSite: "lax",
     path: "/",
     maxAge: MAX_AGE,
